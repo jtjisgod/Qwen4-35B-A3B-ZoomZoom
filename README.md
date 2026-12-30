@@ -167,42 +167,35 @@ Raw: [`bench/deepswe/`](bench/deepswe/).
 | Korean leak spot-check (8 prompts × 2) | residual is intentional Hanja glosses only; no random script switching |
 | Sampling exactness | `HIBANA_ACCEPT_SOFT=0` — exact verification, no distribution distortion from the speculation |
 
-## 🥊 How it compares (public numbers, Dec 2026)
+## 🧪 What we measured ourselves
 
-**Not frontier intelligence — frontier speed at zero cost.** Different vendors publish different
-benchmarks; below is the set that could be collected from official cards / aggregators
-(vendor-reported unless noted). Blank = not published.
+Every number in this repo was produced by this server on this single machine — no
+vendor-reported or aggregator figures are mixed in.
 
-| Model | GPQA Diamond | MMLU | MMLU-Pro | DeepSWE 1.1 | Output tok/s | Price in/out ($/1M) | Context |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **GPT-6 Sol** | 95.4–96.2% | — | — | 68.8% | — | $2 / $10 | 1.05M |
-| **GPT-6 Luna** | 90.5% | — | — | 66.6% | ~106 (OpenRouter) | $0.10 / $0.50 | 1.05M |
-| **Claude Sonnet 5.5** | 95.6% | — | — | 71.0% | — | $2 / $10 | — |
-| **Claude Opus 5.5** | 90.1–93.9% | — | — | 74.2% | — | $4 / $20 | — |
-| **DeepSeek V4.1 Flash** | 90.9% | — | — | 74.2–77.0% | ~170 | $0.30 / $1.20 | 1M |
-| **GLM-5.3** | ~90.9% | — | 86.77% | 69.0% | — | ~$0.32 / $3.00 | — |
-| **GLM-5.3-Flash** | 90.2% | — | 86.06% | 63.4% | ~181 (OpenRouter) | $0.075–0.15 / $0.25–0.50 | 1M |
-| Qwen4-35B-A3B stock (cloud) | 86.9% (model card) | — | — | 61.8–63.0% | ~123 (OpenRouter) | $0.06 / $0.36 | 1M |
-| **ZoomZoom (MAX) — this repo (local)** | **60.0%*** | **85.5%*** | **74.0%*** | **2/5 binary · 0.850 mean partial*** | **218.7 prose · 274.9 code · 225.4 agent** | **$0** | 262K served (1M native) |
+**Accuracy** (zero-shot, greedy, `reasoning_effort` as noted; small samples, caps cause some
+truncations counted wrong — see the quality section for full method):
 
-\* ZoomZoom (MAX) = our own zero-shot runs at reasoning_effort=max (template xhigh):
-GPQA-Diamond 40-question sample (11/40 truncated by the 8K output cap, counted wrong),
-MMLU 200-question sample (6/200 truncated at 4K), MMLU-Pro 100-question sample (7/100
-truncated at 8K) — not directly comparable to vendor harnesses; the Qwen4 model card's
-official GPQA Diamond is **86.9%** and DeepSWE 1.1 **61.8%**. MMLU classic is saturated and
-most vendors stopped reporting it (last published: Claude Opus 5 92.4, GPT-5.6 Sol 91.2,
-DeepSeek V4 Pro 89.4, GLM-5.2 88.9, Claude Sonnet 5 88.9) — which is why the table carries
-MMLU-Pro instead. DeepSWE 1.1: local run on a 5-task sample (seed 0) via pier + mini-swe-agent + Docker — binary 2/5, mean partial 0.850 (see below).
+| Benchmark | Sample | Result |
+|---|---:|---:|
+| MMLU | 200 q, thinking off | **76.5%** (153/200) |
+| MMLU | 200 q, effort max | **85.5%** (171/200, 6 truncated) |
+| GPQA-Diamond | 40 q, default effort | **55.0%** (22/40) |
+| GPQA-Diamond | 40 q, effort max | **60.0%** (24/40, 11 truncated) |
+| MMLU-Pro | 100 q, effort max | **74.0%** (74/100, 7 truncated) |
+| DeepSWE 1.1 | 5 tasks (seed 0) | **2/5 binary, mean partial 0.850** |
 
-### Reading the numbers
+**Speed** (single-stream c1, GB10): prose greedy **218.7**, prose sampled **160.9**, code
+greedy **274.9**, agent turns (sampled+thinking) **225.4** tok/s.
 
-- **Accuracy**: frontier closed models (GPT-6 Sol ~96%, Sonnet 5.5 95.6%) lead; DeepSeek/GLM
-  sit ~90–91%; Qwen4-35B-A3B's own card is 86.9% — an excellent open 35B, not a frontier model.
-- **Speed**: this repo's 218–275 tok/s (c1, local) is 1.3–2.3× the cloud median speeds listed
-  (106–181 tok/s) with no rate limits and no queue.
-- **Cost**: $0 on hardware you already own, vs $0.06–$20 per million tokens.
-- Vendor/aggregator figures disagree by a few points (Claude Opus 5.5 GPQA 90.1 vs 93.9;
-  GLM pricing varies by promo/provider) — treat as ranges.
+**Concurrency** (aggregate output tok/s, 400-tok prose prompts): c1 161.9 · c2 225.7 ·
+c4 287.8 · c8 **369.3** tok/s.
+
+**Long context** (unique prompts, SSE): 5,250 tok → TTFT 0.82 s, 97.7 tok/s decode; 41,735 →
+6.62 s, 94.6; 127,303 → 21.97 s, 60.8.
+
+**Functional**: `check.py` 9/9 · list-300 5/5 exact · widgets ✓ · strawberry ✓ · 30K prompt ✓ ·
+4 concurrent gens in 8.0 s · 95/121 GiB peak · OOM none · Korean leak spot-check: intentional
+Hanja glosses only.
 
 ## 🧬 The three-LoRA stack
 
