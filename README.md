@@ -126,6 +126,7 @@ raw logs in [`bench/`](bench/)) — MMLU-Pro script: [`bench/eval_mmlupro.py`](b
 | **MMLU** | 200 q (seed 42) | zero-shot, greedy, thinking on, effort **max** | **85.5%** (171/200) — 6/200 cut by 4096-token cap |
 | **GPQA-Diamond** | 40 q (seed 7) | zero-shot, greedy, thinking on, default effort (low) | **55.0%** (22/40) |
 | **GPQA-Diamond** | 40 q (seed 7) | zero-shot, greedy, thinking on, effort **max** (`reasoning_effort=max` → template xhigh) | **60.0%** (24/40) — 11/40 were cut by the 8192-token cap and counted wrong |
+| **MMLU-Pro** (TIGER-Lab/MMLU-Pro test) | 100 q (seed 42) | zero-shot, greedy, thinking on, effort **max** | **74.0%** (74/100) — 7/100 cut by the 8192-token cap |
 
 *Caveats: small samples, one run each, zero-shot only, single machine. The 40-question GPQA sets
 are the same seed/sample. Higher effort costs 18 s avg per question vs ~9 s at default.*
@@ -149,23 +150,26 @@ are the same seed/sample. Higher effort costs 18 s avg per question vs ~9 s at d
 benchmarks; below is the set that could be collected from official cards / aggregators
 (vendor-reported unless noted). Blank = not published.
 
-| Model | GPQA Diamond | MMLU | DeepSWE 1.1 | Output tok/s | Price in/out ($/1M) | Context |
-|---|---:|---:|---:|---:|---:|---:|
-| **GPT-6 Sol** | 95.4–96.2% | — | 68.8% | — | $2 / $10 | 1.05M |
-| **GPT-6 Luna** | 90.5% | — | 66.6% | ~106 (OpenRouter) | $0.10 / $0.50 | 1.05M |
-| **Claude Sonnet 5.5** | 95.6% | — | — | — | $2 / $10 | — |
-| **Claude Opus 5.5** | 90.1–93.9% | — | — | — | $4 / $20 | — |
-| **DeepSeek V4.1 Flash** | 90.9% | — | — | ~170 | $0.30 / $1.20 | 1M |
-| **GLM-5.3** | ~90.9% | — | — | — | ~$0.32 / $3.00 | — |
-| **GLM-5.3-Flash** | 90.2% | — | — | ~181 (OpenRouter) | $0.075–0.15 / $0.25–0.50 | 1M |
-| Qwen4-35B-A3B stock (cloud) | 86.9% (model card) | — | 61.8% | ~123 (OpenRouter) | $0.06 / $0.36 | 1M |
-| **ZoomZoom (MAX) — this repo (local)** | **60.0%*** | **85.5%*** | — | **218.7 prose · 274.9 code · 225.4 agent** | **$0** | 262K served (1M native) |
+| Model | GPQA Diamond | MMLU | MMLU-Pro | DeepSWE 1.1 | Output tok/s | Price in/out ($/1M) | Context |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **GPT-6 Sol** | 95.4–96.2% | — | — | 68.8% | — | $2 / $10 | 1.05M |
+| **GPT-6 Luna** | 90.5% | — | — | 66.6% | ~106 (OpenRouter) | $0.10 / $0.50 | 1.05M |
+| **Claude Sonnet 5.5** | 95.6% | — | — | 71.0% | — | $2 / $10 | — |
+| **Claude Opus 5.5** | 90.1–93.9% | — | — | 74.2% | — | $4 / $20 | — |
+| **DeepSeek V4.1 Flash** | 90.9% | — | — | 74.2–77.0% | ~170 | $0.30 / $1.20 | 1M |
+| **GLM-5.3** | ~90.9% | — | 86.77% | 69.0% | — | ~$0.32 / $3.00 | — |
+| **GLM-5.3-Flash** | 90.2% | — | 86.06% | 63.4% | ~181 (OpenRouter) | $0.075–0.15 / $0.25–0.50 | 1M |
+| Qwen4-35B-A3B stock (cloud) | 86.9% (model card) | — | — | 61.8–63.0% | ~123 (OpenRouter) | $0.06 / $0.36 | 1M |
+| **ZoomZoom (MAX) — this repo (local)** | **60.0%*** | **85.5%*** | **74.0%*** | — | **218.7 prose · 274.9 code · 225.4 agent** | **$0** | 262K served (1M native) |
 
-\* ZoomZoom (MAX) = our own zero-shot runs at reasoning_effort=max (template xhigh): GPQA-Diamond
-40-question sample (11/40 truncated by the 8K output cap and counted wrong) and MMLU 200-question
-sample (6/200 truncated at 4K) — not directly comparable to vendor harnesses; the Qwen4 model
-card's official GPQA Diamond is **86.9%**. The point of the local row is the speed/cost column: same model class, an order of
-magnitude faster output at zero marginal cost.
+\* ZoomZoom (MAX) = our own zero-shot runs at reasoning_effort=max (template xhigh):
+GPQA-Diamond 40-question sample (11/40 truncated by the 8K output cap, counted wrong),
+MMLU 200-question sample (6/200 truncated at 4K), MMLU-Pro 100-question sample (7/100
+truncated at 8K) — not directly comparable to vendor harnesses; the Qwen4 model card's
+official GPQA Diamond is **86.9%** and DeepSWE 1.1 **61.8%**. MMLU classic is saturated and
+most vendors stopped reporting it (last published: Claude Opus 5 92.4, GPT-5.6 Sol 91.2,
+DeepSeek V4 Pro 89.4, GLM-5.2 88.9, Claude Sonnet 5 88.9) — which is why the table carries
+MMLU-Pro instead. DeepSWE 1.1 needs a sandboxed agent harness; not run locally.
 
 ### Reading the numbers
 

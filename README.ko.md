@@ -104,6 +104,7 @@ raw 로그: [`bench/`](bench/)):
 | **MMLU** | 200문항 (seed 42) | zero-shot, greedy, thinking on, effort **max** | **85.5%** (171/200) — 6/200은 4096토큰 캡에 걸림 |
 | **GPQA-Diamond** | 40문항 (seed 7) | zero-shot, greedy, thinking on, 기본 effort(low) | **55.0%** (22/40) |
 | **GPQA-Diamond** | 40문항 (seed 7) | zero-shot, greedy, thinking on, effort **max** (`reasoning_effort=max`) | **60.0%** (24/40) — 11문항은 8192 토큰 캡에 걸려 오답 처리됨 |
+| **MMLU-Pro** (TIGER-Lab/MMLU-Pro test) | 100문항 (seed 42) | zero-shot, greedy, thinking on, effort **max** | **74.0%** (74/100) — 7/100은 8192 캡에 걸림 |
 
 *한계: 소규모 표본·1회 실행·zero-shot·단일 머신. GPQA 두 세트는 같은 표본.
 effort max는 문항당 평균 ~18초 vs 기본 ~9초.*
@@ -126,21 +127,24 @@ effort max는 문항당 평균 ~18초 vs 기본 ~9초.*
 **최전선 지능은 아니지만 최전선 속도를 $0에.** 벤더마다 공개 벤치가 달라 수집 가능한 것만
 (모델카드/애그리게이터 기준, 벤더 보고 위주). 빈칸 = 미공개.
 
-| 모델 | GPQA Diamond | MMLU | DeepSWE 1.1 | 출력 tok/s | 가격 in/out ($/1M) | 컨텍스트 |
-|---|---:|---:|---:|---:|---:|---:|
-| **GPT-6 Sol** | 95.4–96.2% | — | 68.8% | — | $2 / $10 | 1.05M |
-| **GPT-6 Luna** | 90.5% | — | 66.6% | ~106 (OpenRouter) | $0.10 / $0.50 | 1.05M |
-| **Claude Sonnet 5.5** | 95.6% | — | — | — | $2 / $10 | — |
-| **Claude Opus 5.5** | 90.1–93.9% | — | — | — | $4 / $20 | — |
-| **DeepSeek V4.1 Flash** | 90.9% | — | — | ~170 | $0.30 / $1.20 | 1M |
-| **GLM-5.3** | ~90.9% | — | — | — | ~$0.32 / $3.00 | — |
-| **GLM-5.3-Flash** | 90.2% | — | — | ~181 (OpenRouter) | $0.075–0.15 / $0.25–0.50 | 1M |
-| Qwen4-35B-A3B 기본(클라우드) | 86.9% (모델카드) | — | 61.8% | ~123 (OpenRouter) | $0.06 / $0.36 | 1M |
-| **ZoomZoom (MAX) — 이 리포(로컬)** | **60.0%*** | **85.5%*** | — | **프로즈 218.7 · 코드 274.9 · 에이전트 225.4** | **$0** | 262K 서빙 (네이티브 1M) |
+| 모델 | GPQA Diamond | MMLU | MMLU-Pro | DeepSWE 1.1 | 출력 tok/s | 가격 in/out ($/1M) | 컨텍스트 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **GPT-6 Sol** | 95.4–96.2% | — | — | 68.8% | — | $2 / $10 | 1.05M |
+| **GPT-6 Luna** | 90.5% | — | — | 66.6% | ~106 (OpenRouter) | $0.10 / $0.50 | 1.05M |
+| **Claude Sonnet 5.5** | 95.6% | — | — | 71.0% | — | $2 / $10 | — |
+| **Claude Opus 5.5** | 90.1–93.9% | — | — | 74.2% | — | $4 / $20 | — |
+| **DeepSeek V4.1 Flash** | 90.9% | — | — | 74.2–77.0% | ~170 | $0.30 / $1.20 | 1M |
+| **GLM-5.3** | ~90.9% | — | 86.77% | 69.0% | — | ~$0.32 / $3.00 | — |
+| **GLM-5.3-Flash** | 90.2% | — | 86.06% | 63.4% | ~181 (OpenRouter) | $0.075–0.15 / $0.25–0.50 | 1M |
+| Qwen4-35B-A3B 기본(클라우드) | 86.9% (모델카드) | — | — | 61.8–63.0% | ~123 (OpenRouter) | $0.06 / $0.36 | 1M |
+| **ZoomZoom (MAX) — 이 리포(로컬)** | **60.0%*** | **85.5%*** | **74.0%*** | — | **프로즈 218.7 · 코드 274.9 · 에이전트 225.4** | **$0** | 262K 서빙 (네이티브 1M) |
 
-\* ZoomZoom (MAX) = reasoning_effort=max(xhigh)로 돌린 자체 zero-shot 측정: GPQA-Diamond 40문항
-(8K 캡으로 11/40 잘려 오답 처리), MMLU 200문항(4K 캡으로 6/200 잘림) — 벤더 하네스와 직접
-비교 불가. Qwen4 공식 모델카드 GPQA Diamond는 **86.9%**.
+\* ZoomZoom (MAX) = reasoning_effort=max(xhigh)로 돌린 자체 zero-shot 측정: GPQA-Diamond
+40문항(8K 캡으로 11/40 잘려 오답 처리), MMLU 200문항(4K 캡 6/200 잘림), MMLU-Pro 100문항
+(8K 캡 7/100 잘림) — 벤더 하네스와 직접 비교 불가. Qwen4 공식 카드 GPQA Diamond **86.9%**,
+DeepSWE 1.1 **61.8%**. 클래식 MMLU는 포화돼 대부분 벤더가 보고 중단(마지막 공개: Claude
+Opus 5 92.4, GPT-5.6 Sol 91.2, DeepSeek V4 Pro 89.4, GLM-5.2 88.9, Claude Sonnet 5 88.9)
+— 그래서 MMLU-Pro 컬럼으로 대체. DeepSWE 1.1은 샌드박스 에이전트 하네스 필요 — 로컬 미측정.
 
 ### 읽는 법
 
