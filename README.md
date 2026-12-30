@@ -118,7 +118,7 @@ conversation turns see the 5K-row TTFT regardless of the long history.
 
 Small-sample, zero-shot, greedy evaluations run against this exact server (scripts in
 [`bench/eval_mmlu_gpqa.py`](bench/eval_mmlu_gpqa.py), [`bench/eval_gpqa_effort.py`](bench/eval_gpqa_effort.py);
-raw logs in [`bench/`](bench/)):
+raw logs in [`bench/`](bench/)) — MMLU-Pro script: [`bench/eval_mmlupro.py`](bench/eval_mmlupro.py):
 
 | Benchmark | Sample | Settings | Result |
 |---|---|---:|---:|
