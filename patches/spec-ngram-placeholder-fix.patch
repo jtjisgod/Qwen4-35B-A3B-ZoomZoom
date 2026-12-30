@@ -1,0 +1,66 @@
+diff --git a/hibana/engine/spec.py b/hibana/engine/spec.py
+index 853b573..98b94a1 100644
+--- a/hibana/engine/spec.py
++++ b/hibana/engine/spec.py
+@@ -523,16 +523,23 @@ class SpecDecoder:
+     def _ngram_copy(self, req: Request) -> list[int] | None:
+         """`_ngram_match(prompt + output)` from the request's incremental index (HIBANA_NGRAM_INDEX=0: the full scan)."""
+         if os.environ.get("HIBANA_NGRAM_INDEX", "1") == "0":
+-            return _ngram_match(req.prompt_ids + req.output_ids, self._ngram_n, self._ngram_len)
+-        cache = self.__dict__.setdefault("_ngram_indexes", {})
+-        entry = cache.get(id(req))
+-        if entry is None or entry[0] is not req or not entry[1].sync(req.prompt_ids, req.output_ids):
+-            if len(cache) > 64:
+-                cache.clear()
+-            idx = _NgramIndex(req.prompt_ids, self._ngram_n)
+-            idx.sync(req.prompt_ids, req.output_ids)
+-            cache[id(req)] = entry = (req, idx)
+-        return entry[1].match(self._ngram_len)
++            copied = _ngram_match(req.prompt_ids + req.output_ids, self._ngram_n, self._ngram_len)
++        else:
++            cache = self.__dict__.setdefault("_ngram_indexes", {})
++            entry = cache.get(id(req))
++            if entry is None or entry[0] is not req or not entry[1].sync(req.prompt_ids, req.output_ids):
++                if len(cache) > 64:
++                    cache.clear()
++                idx = _NgramIndex(req.prompt_ids, self._ngram_n)
++                idx.sync(req.prompt_ids, req.output_ids)
++                cache[id(req)] = entry = (req, idx)
++            copied = entry[1].match(self._ngram_len)
++        if copied is not None and any(t < 0 for t in copied):
++            # Image placeholder ids (< 0) are not model tokens: copying one as a draft feeds an
++            # out-of-vocabulary token to verification (CUDA device-side assert). Truncate there.
++            cut = next(i for i, t in enumerate(copied) if t < 0)
++            copied = copied[:cut] or None
++        return copied
+ 
+     def prepare(self, reqs: list[Request]) -> Verification:
+         """Reserve and draft one target verification batch."""
+@@ -588,6 +595,27 @@ class SpecDecoder:
+             self._last_was_ngram = False
+             proposed = self.proposer.propose(reqs, new_pages, inputs, graphs=ex.use_graphs, **({"depth": k} if short else {}))
+             proposal = proposed if isinstance(proposed, Proposal) else Proposal(proposed)
++        # HIBANA_FIX: a sampled draft or an n-gram copy can carry an id outside the vocabulary;
++        # an invalid id reaches the verify embedding lookup and asserts (CUDA device-side assert).
++        # Replace any out-of-range draft with id 0 (rejected by verification anyway).
++        try:
++            _vocab = self.ex.target.vocab_size
++            _tok = proposal.tokens
++            _bad = (_tok < 0) | (_tok >= _vocab)
++            if bool(_bad.any()):
++                import logging as _logging
++                _bt = _tok[_bad].tolist()
++                _logging.warning("invalid draft tokens (%d): %s ... (ngram=%s k=%s)", len(_bt), _bt[:8], self._last_was_ngram, k)
++                try:
++                    with open("/home/jtjisgod/draft_sanitize.log", "a") as _f:
++                        _f.write("SANITIZE ngram=%s k=%s bad=%s\n" % (self._last_was_ngram, k, _bt[:20]))
++                except Exception:
++                    pass
++                proposal = Proposal(torch.where(_bad, torch.zeros_like(_tok), _tok), proposal.probabilities,
++                                    proposal.support, proposal.confidence,
++                                    None if self._last_was_ngram else proposal.columns, proposal.acceptance)
++        except Exception:
++            pass
+         if proposal.columns is not None:
+             proposal.columns.on_wait = self.waiting
+         y = proposal.tokens
