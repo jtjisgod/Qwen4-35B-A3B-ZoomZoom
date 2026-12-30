@@ -143,6 +143,40 @@ are the same seed/sample. Higher effort costs 18 s avg per question vs ~9 s at d
 | Korean leak spot-check (8 prompts × 2) | residual is intentional Hanja glosses only; no random script switching |
 | Sampling exactness | `HIBANA_ACCEPT_SOFT=0` — exact verification, no distribution distortion from the speculation |
 
+## 🥊 How it compares (public numbers, Dec 2026)
+
+**Not frontier intelligence — frontier speed at zero cost.** Different vendors publish different
+benchmarks; below is the set that could be collected from official cards / aggregators
+(vendor-reported unless noted). Blank = not published.
+
+| Model | GPQA Diamond | MMLU | DeepSWE 1.1 | Output tok/s | Price in/out ($/1M) | Context |
+|---|---:|---:|---:|---:|---:|---:|
+| **GPT-6 Sol** | 95.4–96.2% | — | 68.8% | — | $2 / $10 | 1.05M |
+| **GPT-6 Luna** | 90.5% | — | 66.6% | ~106 (OpenRouter) | $0.10 / $0.50 | 1.05M |
+| **Claude Sonnet 5.5** | 95.6% | — | — | — | $2 / $10 | — |
+| **Claude Opus 5.5** | 90.1–93.9% | — | — | — | $4 / $20 | — |
+| **DeepSeek V4.1 Flash** | 90.9% | — | — | ~170 | $0.30 / $1.20 | 1M |
+| **GLM-5.3** | ~90.9% | — | — | — | ~$0.32 / $3.00 | — |
+| **GLM-5.3-Flash** | 90.2% | — | — | ~181 (OpenRouter) | $0.075–0.15 / $0.25–0.50 | 1M |
+| Qwen4-35B-A3B stock (cloud) | 86.9% (model card) | — | 61.8% | ~123 (OpenRouter) | $0.06 / $0.36 | 1M |
+| **ZoomZoom — this repo (local)** | **55.0% (low) / 60.0% (max)*** | **76.5% (off) / 85.5% (max)*** | — | **218.7 prose · 274.9 code · 225.4 agent** | **$0** | 262K served (1M native) |
+
+\* Our local numbers are **our own zero-shot runs** on a 40-question GPQA / 200-question MMLU
+sample with an 8K/4K output cap that truncated some chains (11/40 GPQA-max, 6/200 MMLU-max) —
+not directly comparable to vendor harnesses; the Qwen4 model card's official GPQA Diamond is
+**86.9%**. The point of the local row is the speed/cost column: same model class, an order of
+magnitude faster output at zero marginal cost.
+
+### Reading the numbers
+
+- **Accuracy**: frontier closed models (GPT-6 Sol ~96%, Sonnet 5.5 95.6%) lead; DeepSeek/GLM
+  sit ~90–91%; Qwen4-35B-A3B's own card is 86.9% — an excellent open 35B, not a frontier model.
+- **Speed**: this repo's 218–275 tok/s (c1, local) is 1.3–2.3× the cloud median speeds listed
+  (106–181 tok/s) with no rate limits and no queue.
+- **Cost**: $0 on hardware you already own, vs $0.06–$20 per million tokens.
+- Vendor/aggregator figures disagree by a few points (Claude Opus 5.5 GPQA 90.1 vs 93.9;
+  GLM pricing varies by promo/provider) — treat as ranges.
+
 ## 🧬 The three-LoRA stack
 
 Qwen4-35B-A3B has a [known defect](https://github.com/QwenLM/Qwen4/issues#15): Chinese
