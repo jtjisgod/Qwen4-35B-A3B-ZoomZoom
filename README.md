@@ -159,12 +159,12 @@ benchmarks; below is the set that could be collected from official cards / aggre
 | **GLM-5.3** | ~90.9% | — | — | — | ~$0.32 / $3.00 | — |
 | **GLM-5.3-Flash** | 90.2% | — | — | ~181 (OpenRouter) | $0.075–0.15 / $0.25–0.50 | 1M |
 | Qwen4-35B-A3B stock (cloud) | 86.9% (model card) | — | 61.8% | ~123 (OpenRouter) | $0.06 / $0.36 | 1M |
-| **ZoomZoom — this repo (local)** | **55.0% (low) / 60.0% (max)*** | **76.5% (off) / 85.5% (max)*** | — | **218.7 prose · 274.9 code · 225.4 agent** | **$0** | 262K served (1M native) |
+| **ZoomZoom (MAX) — this repo (local)** | **60.0%*** | **85.5%*** | — | **218.7 prose · 274.9 code · 225.4 agent** | **$0** | 262K served (1M native) |
 
-\* Our local numbers are **our own zero-shot runs** on a 40-question GPQA / 200-question MMLU
-sample with an 8K/4K output cap that truncated some chains (11/40 GPQA-max, 6/200 MMLU-max) —
-not directly comparable to vendor harnesses; the Qwen4 model card's official GPQA Diamond is
-**86.9%**. The point of the local row is the speed/cost column: same model class, an order of
+\* ZoomZoom (MAX) = our own zero-shot runs at reasoning_effort=max (template xhigh): GPQA-Diamond
+40-question sample (11/40 truncated by the 8K output cap and counted wrong) and MMLU 200-question
+sample (6/200 truncated at 4K) — not directly comparable to vendor harnesses; the Qwen4 model
+card's official GPQA Diamond is **86.9%**. The point of the local row is the speed/cost column: same model class, an order of
 magnitude faster output at zero marginal cost.
 
 ### Reading the numbers
