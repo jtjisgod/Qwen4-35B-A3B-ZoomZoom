@@ -101,6 +101,7 @@ raw 로그: [`bench/`](bench/)):
 | 벤치마크 | 표본 | 설정 | 결과 |
 |---|---|---:|---:|
 | **MMLU** (cais/mmlu test) | 200문항 (seed 42) | zero-shot, greedy, thinking off | **76.5%** (153/200) |
+| **MMLU** | 200문항 (seed 42) | zero-shot, greedy, thinking on, effort **max** | **85.5%** (171/200) — 6/200은 4096토큰 캡에 걸림 |
 | **GPQA-Diamond** | 40문항 (seed 7) | zero-shot, greedy, thinking on, 기본 effort(low) | **55.0%** (22/40) |
 | **GPQA-Diamond** | 40문항 (seed 7) | zero-shot, greedy, thinking on, effort **max** (`reasoning_effort=max`) | **60.0%** (24/40) — 11문항은 8192 토큰 캡에 걸려 오답 처리됨 |
 

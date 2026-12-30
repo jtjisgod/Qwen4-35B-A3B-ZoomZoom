@@ -123,6 +123,7 @@ raw logs in [`bench/`](bench/)):
 | Benchmark | Sample | Settings | Result |
 |---|---|---:|---:|
 | **MMLU** (cais/mmlu test) | 200 q (seed 42) | zero-shot, greedy, thinking off | **76.5%** (153/200) |
+| **MMLU** | 200 q (seed 42) | zero-shot, greedy, thinking on, effort **max** | **85.5%** (171/200) — 6/200 cut by 4096-token cap |
 | **GPQA-Diamond** | 40 q (seed 7) | zero-shot, greedy, thinking on, default effort (low) | **55.0%** (22/40) |
 | **GPQA-Diamond** | 40 q (seed 7) | zero-shot, greedy, thinking on, effort **max** (`reasoning_effort=max` → template xhigh) | **60.0%** (24/40) — 11/40 were cut by the 8192-token cap and counted wrong |
 

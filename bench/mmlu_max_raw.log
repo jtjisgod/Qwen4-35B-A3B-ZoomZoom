@@ -1,0 +1,9 @@
+mmlu-max 25/200: 21/25 (84.0%) avg 2.1s/q trunc=2 [51s]
+mmlu-max 50/200: 45/50 (90.0%) avg 0.7s/q trunc=2 [70s]
+mmlu-max 75/200: 67/75 (89.3%) avg 1.3s/q trunc=2 [103s]
+mmlu-max 100/200: 87/100 (87.0%) avg 1.8s/q trunc=3 [148s]
+mmlu-max 125/200: 110/125 (88.0%) avg 0.7s/q trunc=3 [167s]
+mmlu-max 150/200: 132/150 (88.0%) avg 2.3s/q trunc=5 [225s]
+mmlu-max 175/200: 151/175 (86.3%) avg 1.0s/q trunc=5 [250s]
+mmlu-max 200/200: 171/200 (85.5%) avg 1.6s/q trunc=6 [291s]
+MMLU effort=max final: 171/200 = 85.5% (truncated=6, 291s)
