@@ -1,0 +1,29 @@
+{
+ "_meta": {
+  "date": "2026-12-30",
+  "hardware": "NVIDIA DGX Spark (GB10), 128 GB unified memory, driver 580.178.04",
+  "engine": "Hibana (prestonlogan/hibana @ 4073e1f, fast profile)",
+  "model": "RadixArk/Qwen4-35B-A3B-NVFP4 @ 7d83fac3 + 3-LoRA stack",
+  "sampling": "temperature 0.0 (greedy) unless stated; thinking off unless stated",
+  "max_batch": 4,
+  "notes": "single unit, single run per cell (3-run median for single-stream workloads); indicative only"
+ },
+ "single_stream_tok_s": {
+  "prose_greedy": 218.7,
+  "prose_sampled_t1": 160.9,
+  "code_greedy": 274.9,
+  "agent_sampled_thinking": 225.4
+ },
+ "concurrency_prose_prompt_400tok": {
+  "c1": {"out": 400, "wall_s": 2.47, "aggregate_tok_s": 161.9},
+  "c2": {"out": 800, "wall_s": 3.54, "aggregate_tok_s": 225.7},
+  "c4": {"out": 1600, "wall_s": 5.56, "aggregate_tok_s": 287.8},
+  "c8": {"out": 3200, "wall_s": 8.67, "aggregate_tok_s": 369.3}
+ },
+ "long_context_streaming": {
+  "method": "unique prompt per measurement (no prefix-cache reuse); SSE stream with usage; greedy; thinking off; 160 max tokens",
+  "5k":  {"prompt_tokens": 5250,   "ttft_s": 0.82,  "decode_tok_s": 97.7, "total_s": 1.53},
+  "42k": {"prompt_tokens": 41735,  "ttft_s": 6.62,  "decode_tok_s": 94.6, "total_s": 7.26},
+  "127k":{"prompt_tokens": 127303, "ttft_s": 21.97, "decode_tok_s": 60.8, "total_s": 23.51}
+ }
+}
