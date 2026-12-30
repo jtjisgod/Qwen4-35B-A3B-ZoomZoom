@@ -109,6 +109,21 @@ raw 로그: [`bench/`](bench/)):
 *한계: 소규모 표본·1회 실행·zero-shot·단일 머신. GPQA 두 세트는 같은 표본.
 effort max는 문항당 평균 ~18초 vs 기본 ~9초.*
 
+### DeepSWE 1.1 (에이전틱 코딩) — 로컬 실행
+
+실제 하네스로 돌림: [datacurve-ai/pier](https://github.com/datacurve-ai/pier) + `mini-swe-agent` + Docker 샌드박스,
+모델은 LAN 너머의 이 서버 (`--ak model_class=litellm`, context_window 262144).
+
+| 태스크 (샘플 seed 0, n=1) | Binary | Partial | F2P | P2P | 에이전트 토큰 (in/out) | 소요 |
+|---|---:|---:|---:|---:|---:|---:|
+| `obsidian-linter-auto-table-of-contents` (TypeScript) | 0 | **0.9957** | 36/41 | 1131/1131 | 5.80M / 82k (97.8% 캐시) | ~15분 |
+
+거의 풀었음 — 41개 중 5개만 실패(앵커 생성 시 이미지 임베드 제거 엣지 케이스). 하네스 메모:
+태스크 이미지는 **amd64 전용**이라 샌드박스는 x86_64 호스트에서 돌았고 모델은 Spark에 그대로 둠.
+pier의 egress squid 프록시에 포트 8888을 Safe_ports로 추가해야 했고, mini-swe-agent는 `openai/`
+모델을 Responses API로 기본 라우팅하므로 chat-completions 엔드포인트엔 `model_class=litellm` 필요.
+raw: [`bench/deepswe/`](bench/deepswe/).
+
 ### 기능 품질 게이트 (이 빌드)
 
 | 게이트 | 결과 |
@@ -137,7 +152,7 @@ effort max는 문항당 평균 ~18초 vs 기본 ~9초.*
 | **GLM-5.3** | ~90.9% | — | 86.77% | 69.0% | — | ~$0.32 / $3.00 | — |
 | **GLM-5.3-Flash** | 90.2% | — | 86.06% | 63.4% | ~181 (OpenRouter) | $0.075–0.15 / $0.25–0.50 | 1M |
 | Qwen4-35B-A3B 기본(클라우드) | 86.9% (모델카드) | — | — | 61.8–63.0% | ~123 (OpenRouter) | $0.06 / $0.36 | 1M |
-| **ZoomZoom (MAX) — 이 리포(로컬)** | **60.0%*** | **85.5%*** | **74.0%*** | — | **프로즈 218.7 · 코드 274.9 · 에이전트 225.4** | **$0** | 262K 서빙 (네이티브 1M) |
+| **ZoomZoom (MAX) — 이 리포(로컬)** | **60.0%*** | **85.5%*** | **74.0%*** | **0/1 binary, partial 0.996*** | **프로즈 218.7 · 코드 274.9 · 에이전트 225.4** | **$0** | 262K 서빙 (네이티브 1M) |
 
 \* ZoomZoom (MAX) = reasoning_effort=max(xhigh)로 돌린 자체 zero-shot 측정: GPQA-Diamond
 40문항(8K 캡으로 11/40 잘려 오답 처리), MMLU 200문항(4K 캡 6/200 잘림), MMLU-Pro 100문항
