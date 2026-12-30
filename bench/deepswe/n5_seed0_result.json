@@ -1,0 +1,155 @@
+{
+    "id": "5966d5fb-9844-4371-94ad-22ed818d1b3a",
+    "started_at": "2026-12-30T17:05:48.474954",
+    "updated_at": "2026-12-30T17:40:59.860150",
+    "finished_at": "2026-12-30T17:40:59.860150",
+    "n_total_trials": 5,
+    "stats": {
+        "n_completed_trials": 5,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "mini-swe-agent__Qwen4-35B-A3B__tasks": {
+                "n_trials": 5,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "f2p": 0.5777777777777777,
+                        "f2p_passed": 55.4,
+                        "f2p_total": 69.4,
+                        "p2p": 1.0,
+                        "p2p_passed": 509.0,
+                        "p2p_total": 509.0,
+                        "partial": 0.849749444715315,
+                        "reward": 0.4
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0": [
+                            "obsidian-linter-auto-table-of-co__cHKGUdV",
+                            "boa-hierarchical-evaluation-canc__Cst5oSV",
+                            "httpx-streaming-json-iteration__pXyUhjF"
+                        ],
+                        "1": [
+                            "ytt-jsonpath-query-api__imJAUk7",
+                            "wazero-multi-module-snapshots__tUc9MBu"
+                        ]
+                    },
+                    "f2p_total": {
+                        "41": [
+                            "obsidian-linter-auto-table-of-co__cHKGUdV"
+                        ],
+                        "17": [
+                            "boa-hierarchical-evaluation-canc__Cst5oSV"
+                        ],
+                        "103": [
+                            "ytt-jsonpath-query-api__imJAUk7"
+                        ],
+                        "108": [
+                            "httpx-streaming-json-iteration__pXyUhjF"
+                        ],
+                        "78": [
+                            "wazero-multi-module-snapshots__tUc9MBu"
+                        ]
+                    },
+                    "f2p_passed": {
+                        "0": [
+                            "obsidian-linter-auto-table-of-co__cHKGUdV",
+                            "boa-hierarchical-evaluation-canc__Cst5oSV"
+                        ],
+                        "103": [
+                            "ytt-jsonpath-query-api__imJAUk7"
+                        ],
+                        "96": [
+                            "httpx-streaming-json-iteration__pXyUhjF"
+                        ],
+                        "78": [
+                            "wazero-multi-module-snapshots__tUc9MBu"
+                        ]
+                    },
+                    "p2p_total": {
+                        "1131": [
+                            "obsidian-linter-auto-table-of-co__cHKGUdV"
+                        ],
+                        "7": [
+                            "boa-hierarchical-evaluation-canc__Cst5oSV"
+                        ],
+                        "1": [
+                            "ytt-jsonpath-query-api__imJAUk7"
+                        ],
+                        "1404": [
+                            "httpx-streaming-json-iteration__pXyUhjF"
+                        ],
+                        "2": [
+                            "wazero-multi-module-snapshots__tUc9MBu"
+                        ]
+                    },
+                    "p2p_passed": {
+                        "1131": [
+                            "obsidian-linter-auto-table-of-co__cHKGUdV"
+                        ],
+                        "7": [
+                            "boa-hierarchical-evaluation-canc__Cst5oSV"
+                        ],
+                        "1": [
+                            "ytt-jsonpath-query-api__imJAUk7"
+                        ],
+                        "1404": [
+                            "httpx-streaming-json-iteration__pXyUhjF"
+                        ],
+                        "2": [
+                            "wazero-multi-module-snapshots__tUc9MBu"
+                        ]
+                    },
+                    "f2p": {
+                        "0.0": [
+                            "obsidian-linter-auto-table-of-co__cHKGUdV",
+                            "boa-hierarchical-evaluation-canc__Cst5oSV"
+                        ],
+                        "1.0": [
+                            "ytt-jsonpath-query-api__imJAUk7",
+                            "wazero-multi-module-snapshots__tUc9MBu"
+                        ],
+                        "0.8888888888888888": [
+                            "httpx-streaming-json-iteration__pXyUhjF"
+                        ]
+                    },
+                    "p2p": {
+                        "1.0": [
+                            "obsidian-linter-auto-table-of-co__cHKGUdV",
+                            "boa-hierarchical-evaluation-canc__Cst5oSV",
+                            "ytt-jsonpath-query-api__imJAUk7",
+                            "httpx-streaming-json-iteration__pXyUhjF",
+                            "wazero-multi-module-snapshots__tUc9MBu"
+                        ]
+                    },
+                    "partial": {
+                        "0.9650170648464164": [
+                            "obsidian-linter-auto-table-of-co__cHKGUdV"
+                        ],
+                        "0.2916666666666667": [
+                            "boa-hierarchical-evaluation-canc__Cst5oSV"
+                        ],
+                        "1.0": [
+                            "ytt-jsonpath-query-api__imJAUk7",
+                            "wazero-multi-module-snapshots__tUc9MBu"
+                        ],
+                        "0.9920634920634921": [
+                            "httpx-streaming-json-iteration__pXyUhjF"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 12343777,
+        "n_cache_tokens": 12175864,
+        "n_output_tokens": 149916,
+        "cost_usd": null
+    }
+}

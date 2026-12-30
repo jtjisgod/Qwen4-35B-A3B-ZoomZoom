@@ -1,0 +1,70 @@
+{
+ "sample_seed": 0,
+ "n_tasks": 5,
+ "harness": "datacurve-pier + mini-swe-agent + Docker (x86_64 host), model = local Qwen4-35B-A3B ZoomZoom stack via LAN",
+ "binary_solved": 2,
+ "tasks": {
+  "boa-hierarchical-evaluation-canc__Cst5oSV": {
+   "reward": 0,
+   "f2p": [
+    0,
+    17
+   ],
+   "p2p": [
+    7,
+    7
+   ],
+   "partial": 0.2917
+  },
+  "httpx-streaming-json-iteration__pXyUhjF": {
+   "reward": 0,
+   "f2p": [
+    96,
+    108
+   ],
+   "p2p": [
+    1404,
+    1404
+   ],
+   "partial": 0.9921
+  },
+  "obsidian-linter-auto-table-of-co__cHKGUdV": {
+   "reward": 0,
+   "f2p": [
+    0,
+    41
+   ],
+   "p2p": [
+    1131,
+    1131
+   ],
+   "partial": 0.965
+  },
+  "wazero-multi-module-snapshots__tUc9MBu": {
+   "reward": 1,
+   "f2p": [
+    78,
+    78
+   ],
+   "p2p": [
+    2,
+    2
+   ],
+   "partial": 1.0
+  },
+  "ytt-jsonpath-query-api__imJAUk7": {
+   "reward": 1,
+   "f2p": [
+    103,
+    103
+   ],
+   "p2p": [
+    1,
+    1
+   ],
+   "partial": 1.0
+  }
+ },
+ "mean_partial": 0.8498,
+ "finished_at": "2026-12-30T17:40:59.860150"
+}

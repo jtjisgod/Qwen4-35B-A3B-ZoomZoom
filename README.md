@@ -136,15 +136,22 @@ are the same seed/sample. Higher effort costs 18 s avg per question vs ~9 s at d
 Ran the real harness: [datacurve-ai/pier](https://github.com/datacurve-ai/pier) + `mini-swe-agent`
 + Docker sandbox, model = this server over LAN (`--ak model_class=litellm`, context_window 262144).
 
-| Task (sample seed 0, n=1) | Binary | Partial | F2P tests | P2P tests | Agent tokens (in/out) | Wall |
-|---|---:|---:|---:|---:|---:|---:|
-| `obsidian-linter-auto-table-of-contents` (TypeScript) | 0 | **0.9957** | 36/41 | 1131/1131 | 5.80M / 82k (97.8% cached) | ~15 min |
+**Sample of 5 tasks (seed 0, `--n-tasks 5`)** — 2 solved binary, mean partial 0.85:
 
-Nearly solved — 5 of 41 failing tests were edge cases in anchor generation (image-embed
-stripping inside heading links). Harness notes: the task images are amd64-only, so the sandbox
-ran on an x86_64 host (the DGX Spark is arm64); the model stayed on the Spark. Pier's egress
-squid proxy needed port 8888 added to its Safe_ports allowlist, and `openai/` models default to
-the Responses API in mini-swe-agent — use `model_class=litellm` for chat-completions endpoints.
+| Task | Language | Binary | Partial | F2P | P2P |
+|---|---|---:|---:|---:|---:|
+| `ytt-jsonpath-query-api` | Go | **1** | 1.000 | 103/103 | 1/1 |
+| `wazero-multi-module-snapshots` | Go | **1** | 1.000 | 78/78 | 2/2 |
+| `httpx-streaming-json-iteration` | Python | 0 | 0.992 | 96/108 | 1404/1404 |
+| `obsidian-linter-auto-table-of-contents` | TypeScript | 0 | 0.965 | 0/41 | 1131/1131 |
+| `boa-hierarchical-evaluation-cancellation` | Rust | 0 | 0.292 | 0/17 | 7/7 |
+
+**Binary solve rate 2/5 (40%), mean partial 0.850.** One earlier single-task run of
+`obsidian-linter` reached partial 0.9957 (F2P 36/41) — run-to-run variance, and its failed
+tests were image-embed edge cases in heading anchors. Harness notes: task images are
+amd64-only (sandbox ran on an x86_64 host; the model stayed on the DGX Spark); Pier's egress
+squid proxy needed port 8888 in its Safe_ports allowlist; `openai/` models default to the
+Responses API in mini-swe-agent — use `model_class=litellm` for chat-completions endpoints.
 Raw: [`bench/deepswe/`](bench/deepswe/).
 
 ### Functional quality gates (this build)
@@ -176,7 +183,7 @@ benchmarks; below is the set that could be collected from official cards / aggre
 | **GLM-5.3** | ~90.9% | — | 86.77% | 69.0% | — | ~$0.32 / $3.00 | — |
 | **GLM-5.3-Flash** | 90.2% | — | 86.06% | 63.4% | ~181 (OpenRouter) | $0.075–0.15 / $0.25–0.50 | 1M |
 | Qwen4-35B-A3B stock (cloud) | 86.9% (model card) | — | — | 61.8–63.0% | ~123 (OpenRouter) | $0.06 / $0.36 | 1M |
-| **ZoomZoom (MAX) — this repo (local)** | **60.0%*** | **85.5%*** | **74.0%*** | **0/1 binary, 0.996 partial*** | **218.7 prose · 274.9 code · 225.4 agent** | **$0** | 262K served (1M native) |
+| **ZoomZoom (MAX) — this repo (local)** | **60.0%*** | **85.5%*** | **74.0%*** | **2/5 binary · 0.850 mean partial*** | **218.7 prose · 274.9 code · 225.4 agent** | **$0** | 262K served (1M native) |
 
 \* ZoomZoom (MAX) = our own zero-shot runs at reasoning_effort=max (template xhigh):
 GPQA-Diamond 40-question sample (11/40 truncated by the 8K output cap, counted wrong),
@@ -185,7 +192,7 @@ truncated at 8K) — not directly comparable to vendor harnesses; the Qwen4 mode
 official GPQA Diamond is **86.9%** and DeepSWE 1.1 **61.8%**. MMLU classic is saturated and
 most vendors stopped reporting it (last published: Claude Opus 5 92.4, GPT-5.6 Sol 91.2,
 DeepSeek V4 Pro 89.4, GLM-5.2 88.9, Claude Sonnet 5 88.9) — which is why the table carries
-MMLU-Pro instead. DeepSWE 1.1: local run on 1 sampled task (seed 0) via pier + mini-swe-agent + Docker — binary 0, partial 0.996 (see below).
+MMLU-Pro instead. DeepSWE 1.1: local run on a 5-task sample (seed 0) via pier + mini-swe-agent + Docker — binary 2/5, mean partial 0.850 (see below).
 
 ### Reading the numbers
 
