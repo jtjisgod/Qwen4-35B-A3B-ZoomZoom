@@ -1,6 +1,8 @@
 <div align="center">
 
-# ⚡ Qwen4-35B-A3B on DGX Spark — Korean-Optimized Serving Stack
+# 🏎️ ZoomZoom — Qwen4-35B-A3B on DGX Spark
+
+**ZoomZoom.** Qwen4-35B-A3B on one NVIDIA DGX Spark (GB10, 128 GB unified memory):
 
 **218 tok/s prose · 275 tok/s code · 225 tok/s agent turns · 262K context · $0/month**
 

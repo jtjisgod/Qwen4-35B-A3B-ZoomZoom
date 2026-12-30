@@ -2,6 +2,8 @@
 
 # ⚡ DGX Spark 위의 Qwen4-35B-A3B — 한국어 최적화 서빙 스택
 
+**줌줌.** DGX Spark(GB10, 통합메모리 128GB) 한 대 위의 Qwen4-35B-A3B:
+
 **프로즈 218 tok/s · 코드 275 tok/s · 에이전트 턴 225 tok/s · 컨텍스트 262K · 월 $0**
 
 [![Bench](https://img.shields.io/badge/프로즈-218.7%20tok%2Fs-brightgreen)](#-결과)
