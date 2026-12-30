@@ -92,6 +92,34 @@ greedy(온도 0) 기준, thinking off (표기된 경우 제외). 싱글 스트�
 | 슈퍼바이저 | `watch-fast.sh`: health 90초 실패 → kill → 재시작 (`HIBANA_EXIT_ON_FAILURE=1`) |
 | 실측 | 서빙 + 동시 4세대에서 피크 95/121 GiB, 30K 프롬프트 OK, **OOM 없음** |
 
+## 🎯 품질·정확도 (실측)
+
+이 서버에서 직접 돌린 소규모 zero-shot greedy 평가
+(스크립트: [`bench/eval_mmlu_gpqa.py`](bench/eval_mmlu_gpqa.py), [`bench/eval_gpqa_effort.py`](bench/eval_gpqa_effort.py),
+raw 로그: [`bench/`](bench/)):
+
+| 벤치마크 | 표본 | 설정 | 결과 |
+|---|---|---:|---:|
+| **MMLU** (cais/mmlu test) | 200문항 (seed 42) | zero-shot, greedy, thinking off | **76.5%** (153/200) |
+| **GPQA-Diamond** | 40문항 (seed 7) | zero-shot, greedy, thinking on, 기본 effort(low) | **55.0%** (22/40) |
+| **GPQA-Diamond** | 40문항 (seed 7) | zero-shot, greedy, thinking on, effort **max** (`reasoning_effort=max`) | **60.0%** (24/40) — 11문항은 8192 토큰 캡에 걸려 오답 처리됨 |
+
+*한계: 소규모 표본·1회 실행·zero-shot·단일 머신. GPQA 두 세트는 같은 표본.
+effort max는 문항당 평균 ~18초 vs 기본 ~9초.*
+
+### 기능 품질 게이트 (이 빌드)
+
+| 게이트 | 결과 |
+|---|---|
+| `tools/check.py` (upstream 기능 게이트) | **9/9** — 툴콜 round-trip, 스트리밍, 이미지, thinking on/off |
+| 리스트 300 복사 (T=1.0 ×5) | **5/5 정확**, 루프 0 |
+| 위젯 문제 (thinking on) | ✅ 5 |
+| strawberry "r" 개수 | ✅ 3 |
+| 30K 토큰 프롬프트 | ✅ 요약 정상, OOM 없음 |
+| 동시 4요청 (500토큰) | ✅ 전부 정상, 8.0초 |
+| 한국어 누출 스팟체크 | 남는 것은 의도적 한자 병기뿐 — 무작위 스크립트 섞임 없음 |
+| 샘플링 정확성 | `HIBANA_ACCEPT_SOFT=0` — exact 검증, 스펙 디코드로 인한 분포 왜곡 없음 |
+
 ## 🧬 3중 LoRA 스택
 
 Qwen4-35B-A3B의 [알려진 결함](https://github.com/QwenLM/Qwen4/issues/15): 한국어 등 비영어

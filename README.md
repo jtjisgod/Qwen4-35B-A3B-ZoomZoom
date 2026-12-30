@@ -114,6 +114,34 @@ conversation turns see the 5K-row TTFT regardless of the long history.
 | Supervisor | `watch-fast.sh`: `/health` failing 90 s → kill → restart (`HIBANA_EXIT_ON_FAILURE=1`) |
 | Measured | 95/121 GiB peak under serving + 4 concurrent generations; 30K-token prompt OK; OOM: none |
 
+## 🎯 Quality & accuracy (measured)
+
+Small-sample, zero-shot, greedy evaluations run against this exact server (scripts in
+[`bench/eval_mmlu_gpqa.py`](bench/eval_mmlu_gpqa.py), [`bench/eval_gpqa_effort.py`](bench/eval_gpqa_effort.py);
+raw logs in [`bench/`](bench/)):
+
+| Benchmark | Sample | Settings | Result |
+|---|---|---:|---:|
+| **MMLU** (cais/mmlu test) | 200 q (seed 42) | zero-shot, greedy, thinking off | **76.5%** (153/200) |
+| **GPQA-Diamond** | 40 q (seed 7) | zero-shot, greedy, thinking on, default effort (low) | **55.0%** (22/40) |
+| **GPQA-Diamond** | 40 q (seed 7) | zero-shot, greedy, thinking on, effort **max** (`reasoning_effort=max` → template xhigh) | **60.0%** (24/40) — 11/40 were cut by the 8192-token cap and counted wrong |
+
+*Caveats: small samples, one run each, zero-shot only, single machine. The 40-question GPQA sets
+are the same seed/sample. Higher effort costs 18 s avg per question vs ~9 s at default.*
+
+### Functional quality gates (this build)
+
+| Gate | Result |
+|---|---|
+| `tools/check.py` (upstream capability gate) | **9/9** — tool-call round-trip, streaming, image input, thinking on/off |
+| 300-item list copy (T=1.0 × 5) | **5/5 exact**, 0 repeat loops |
+| Widgets riddle (thinking on) | ✅ 5 |
+| "r" count in strawberry | ✅ 3 |
+| 30K-token prompt | ✅ summarized, no OOM |
+| 4 concurrent generations (500 tok) | ✅ all ok, 8.0 s wall |
+| Korean leak spot-check (8 prompts × 2) | residual is intentional Hanja glosses only; no random script switching |
+| Sampling exactness | `HIBANA_ACCEPT_SOFT=0` — exact verification, no distribution distortion from the speculation |
+
 ## 🧬 The three-LoRA stack
 
 Qwen4-35B-A3B has a [known defect](https://github.com/QwenLM/Qwen4/issues#15): Chinese
