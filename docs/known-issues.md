@@ -157,3 +157,11 @@ Limits: catches exact token-periodic repeats only (not paraphrased loops). A cut
 mid-thinking returns partial reasoning with no final answer; Loopguard trims the
 repeated tail on the next turn. Service restart required; local Hibana tree is
 dirty, so reapply the patch after any `git pull` of Hibana.
+
+### Layer 39 repetition-reduced (RR) test
+
+Zeroing input columns 2304-2559 and 3072-3327 (attention heads 9 and 12) of
+`model.language_model.layers.39.self_attn.o_proj.weight` in the merged BF16 shadow
+checkpoint (per HF discussion #130) gave 6/24 strict loops on the same `专门` repro,
+identical to the 6/24 unmodified baseline. Reverted; the backup (`rr_patch.py
+restore`) restored the shard and check reported the masked columns nonzero again.
