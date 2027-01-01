@@ -69,3 +69,62 @@ the supervisor.
 memory maps. Verification then reads through host-mapped pages and we measured **−31% tok/s**
 (768 → 529 on a structural list workload). The 2M→2.5M KV expansion we ship keeps PLE resident
 and costs nothing measurable. Re-run your own benchmark before touching either knob.
+
+## 4. Long-session repetition (thinking loop)
+
+### Symptom
+
+Long agent sessions fall into a repetition loop inside the thinking block (short
+lines repeated, e.g. `Let me go.` / `OK.` in English or `근데 사용자가...` /
+`근데 지금...` in Korean) and never reach the answer or tool call. Once it
+happens, the next turns keep looping because harnesses replay prior
+`reasoning_content` in the conversation history and the stock Qwen4 chat
+template renders it back into the prompt.
+
+### Root cause
+
+Qwen4's template preserves prior `reasoning_content` (`preserve_thinking=true`,
+which pi sends). A thinking block that ended with a repeated tail seeds the next
+block, and the replayed tail grows every turn. Decoding settings do not fix it
+(temperature, top_p, top_k, min_p; exact speculative acceptance already on here
+with `HIBANA_ACCEPT_SOFT=0`).
+
+### Fix carried in this repo
+
+`tools/qwen4-chat-template.loopguard-v2.jinja` — Loopguard v2.1.0 from
+[clothespin/qwen4-35b-a3b-looping-fix](https://github.com/clothespin/qwen4-35b-a3b-looping-fix)
+(Apache-2.0), the stock Qwen4 compat template plus a guard on replayed
+thinking: repeated paragraphs inside a block are dropped, a looped block is cut
+back to where its cycle began, short filler lines are not replayed across
+blocks, and after a confirmed loop later replayed blocks lose their reasoning
+entirely. Content, tool calls and tool results are never touched. Works with
+every client (pi, Hermes, OpenCode, ...) with no client config change, and
+keeps `preserve_thinking=true` so healthy conversations stay append-only for
+the prefix cache.
+
+Install over the shadow HF cache (pristine checkpoint stays untouched):
+
+```bash
+SNAP=$(ls -d ~/qwen4-cache-pi/hub/models--RadixArk--Qwen4-35B-A3B-NVFP4/snapshots/*)
+cp "$SNAP/tokenizer-compat/chat_template.jinja" ~/qwen4-35b-a3b/chat_template.stock.jinja
+cp tools/qwen4-chat-template.loopguard-v2.jinja "$SNAP/tokenizer-compat/chat_template.jinja"
+# restart the engine (watch-fast restarts it automatically after stop-fast.sh)
+```
+
+### Validation
+
+- Upstream template test suite `repro/test_template_v2.py jinja2`: ALL OK
+  (English/Russian/Chinese/Japanese/Korean/Arabic/Hebrew/Thai/Hindi loops cut,
+  tool-result content untouched, rollback latch, guard off == stock).
+- This box: replayed 88-turn session with 808K reasoning chars rendered
+  1.087M -> 382K chars in 0.23 s; `/health` ok and chat completion verified
+  after restart.
+- Upstream llama.cpp measurements: looped 0/30 with guard on vs 5/30 off;
+  carryover after a fresh loop 0/20 vs 20/20.
+
+### Limits
+
+Only replayed thinking is guarded. Repetition that starts fresh in visible
+content/tool calls (thinking off) is a separate failure; start a new session
+for one already poisoned. Removing repeated filler changes the rendered prompt
+for affected histories, so their prefix cache is re-prefilled once.
