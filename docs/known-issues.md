@@ -128,3 +128,32 @@ Only replayed thinking is guarded. Repetition that starts fresh in visible
 content/tool calls (thinking off) is a separate failure; start a new session
 for one already poisoned. Removing repeated filler changes the rendered prompt
 for affected histories, so their prefix cache is re-prefilled once.
+
+## 5. Fresh generation-time loops (stream cut)
+
+Loopguard (issue 4) removes the replay feedback, but the model can still enter a
+fresh exact repetition inside one generation (e.g. the reproducible `专门专门…` loop
+at temperature 1.0, `isbcd/qwen4-35b-a3b-zhuanmen-loop-repro`). Sampling/quant
+knobs did not move it: on that repro (12 runs, max_tokens 40, T=1.0) the shipped
+config looped 4/12, `HIBANA_MOE_BUDGET=0` 3/12, and
+`HIBANA_FLASHNEXT_EXPERTS=nvfp4` + no budget 3/12 (all within noise; reverted).
+
+Fix carried in this repo: `patches/hibana-loop-guard.patch` adds
+`hibana/engine/loop_guard.py` and a check in `Request.push`. Every 8 committed
+tokens it looks for a token period p <= 256 where the last max(128, 3p) tokens
+equal the same span shifted by p (same rule as QwenLM/Qwen4 PR #46). A match
+finishes the request with `finish_reason: "length"` and logs
+`loop guard: request <id> stopped after <n> tokens (period <p>)`. Enabled by
+default; `HIBANA_LOOP_GUARD=0` disables it. Apply with
+`git apply patches/hibana-loop-guard.patch` in the Hibana checkout
+(`~/.cache/qwen4-hibana/hibana`) and restart.
+
+Validation on this box: replaying the `专门` repro with `max_tokens=512`, 2 of 4
+runs looped and were stopped at 144 / 152 tokens instead of burning to the cap
+(log lines above); the other 2 finished normally. Client cap: pi's spark model
+`maxTokens` lowered 131072 -> 32768 as a backstop.
+
+Limits: catches exact token-periodic repeats only (not paraphrased loops). A cut
+mid-thinking returns partial reasoning with no final answer; Loopguard trims the
+repeated tail on the next turn. Service restart required; local Hibana tree is
+dirty, so reapply the patch after any `git pull` of Hibana.

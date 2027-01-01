@@ -1,0 +1,75 @@
+diff --git a/hibana/engine/loop_guard.py b/hibana/engine/loop_guard.py
+new file mode 100644
+index 0000000..c927fbf
+--- /dev/null
++++ b/hibana/engine/loop_guard.py
+@@ -0,0 +1,24 @@
++"""Stop a request whose committed output falls into an exact periodic loop."""
++
++from __future__ import annotations
++
++import logging
++import os
++
++log = logging.getLogger("hibana.loop_guard")
++ENABLED = os.environ.get("HIBANA_LOOP_GUARD", "1") != "0"
++MIN_MATCH = 128  # matching tokens required, as in QwenLM/Qwen4 PR #46
++MAX_PERIOD = 256
++CHECK_EVERY = 8
++
++
++def loop_period(ids: list[int]) -> int:
++    """Shortest token period p whose suffix repeats over >= MIN_MATCH tokens, else 0."""
++    n = len(ids)
++    if n < MIN_MATCH:
++        return 0
++    for p in range(1, min(MAX_PERIOD, n // 4) + 1):
++        need = max(MIN_MATCH, 3 * p)
++        if n >= need + p and ids[-need:] == ids[-(need + p):-p]:
++            return p
++    return 0
+diff --git a/hibana/engine/request.py b/hibana/engine/request.py
+index 8b2f763..32dd31c 100644
+--- a/hibana/engine/request.py
++++ b/hibana/engine/request.py
+@@ -8,6 +8,7 @@ from enum import Enum
+ 
+ import torch
+ 
++from hibana.engine import loop_guard
+ from hibana.engine.sampler import SamplingParams
+ from hibana.cache.request_state import RequestState
+ 
+@@ -43,6 +44,7 @@ class Request(RequestState):
+     t_finish: float = 0.0
+     prefill_seconds: float = 0.0
+     stream_cursor: int = 0
++    loop_checked: int = 0  # last output length checked by engine/loop_guard.py
+     # speculative decoding bookkeeping (engine/spec.py)
+     proposer_state: object = None  # private to the selected proposer
+     spec_rounds: int = 0  # verify rounds this request took part in
+@@ -92,9 +94,24 @@ class Request(RequestState):
+             self._finish("grammar")  # every path masks by the grammar, so this means a bug, not model output
+         elif not self.params.ignore_eos and token in self.params.stop_token_ids:
+             self._finish("stop")
++        elif self._loop_guard():
++            self._finish("length")
+         elif len(self.output_ids) >= self.params.max_new_tokens:
+             self._finish("length")
+ 
++    def _loop_guard(self) -> bool:
++        if not loop_guard.ENABLED:
++            return False
++        n = len(self.output_ids)
++        if n < loop_guard.MIN_MATCH or n - self.loop_checked < loop_guard.CHECK_EVERY:
++            return False
++        self.loop_checked = n
++        p = loop_guard.loop_period(self.output_ids)
++        if not p:
++            return False
++        loop_guard.log.warning("loop guard: request %s stopped after %d tokens (period %d)", self.request_id, n, p)
++        return True
++
+     def _finish(self, reason: str) -> None:
+         if self.finished:
+             return
